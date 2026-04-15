@@ -15,26 +15,26 @@ const RestaurantSignUpPage = () => {
   const [passwordError, setPasswordError] = useState(false);
 
   const handleSignup = async () => {
-    // if (password !== c_password) {
-    //   setPasswordError(true);
-    //   return false;
-    // } else {
-    //   setPasswordError(false);
-    // }
-    // if (
-    //   !email ||
-    //   !password ||
-    //   !c_password ||
-    //   !name ||
-    //   !city ||
-    //   !address ||
-    //   !contact
-    // ) {
-    //   setError(true);
-    //   return false;
-    // } else {
-    //   setError(false);
-    // }
+    if (password !== c_password) {
+      setPasswordError(true);
+      return false;
+    } else {
+      setPasswordError(false);
+    }
+    if (
+      !email ||
+      !password ||
+      !c_password ||
+      !name ||
+      !city ||
+      !address ||
+      !contact
+    ) {
+      setError(true);
+      return false;
+    } else {
+      setError(false);
+    }
 
     console.log(email, password, c_password, name, city, address, contact);
     let response = await fetch("http://localhost:3000/api/restaurants", {

@@ -1,51 +1,66 @@
-import { connectionString } from "@/app/lib/db";
+import { connectionStr } from "@/app/lib/db";
 import { restaurantSchema } from "@/app/lib/restaurantsModel";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  try {
-    await mongoose.connect(connectionString);
+  await mongoose.connect(connectionStr, { useNewUrlParser: true });
+  const data = await restaurantSchema.find();
+  console.log(data);
 
-    const data = await restaurantSchema.find();
-
-    return NextResponse.json({
-      result: true,
-      data: data,
-    });
-  } catch (error) {
-    return NextResponse.json({
-      result: false,
-      error: error.message,
-    });
-  }
+  return NextResponse.json({ result: data });
 }
 
 export async function POST(request) {
   try {
-    const { email, password, name, city, address, contact } =
-      await request.json();
+    const payload = await request.json();
 
-    await mongoose.connect(connectionString);
+    let result = null;
+    let success = false;
 
-    const newRestaurant = new restaurantSchema({
-      email,
-      password,
-      name,
-      city,
-      address,
-      contact,
-    });
+    // ✅ connect DB
+    await mongoose.connect(connectionStr);
 
-    const result = await newRestaurant.save();
+    // ✅ LOGIN FLOW
+    if (payload.login) {
+      result = await restaurantSchema.findOne({
+        email: payload.email,
+        password: payload.password,
+      });
 
-    return NextResponse.json({
-      result: result,
-      success: true,
-    });
+      if (result) {
+        success = true;
+      } else {
+        return NextResponse.json({
+          success: false,
+          error: "Invalid email or password",
+        });
+      }
+    }
+
+    // ✅ REGISTER FLOW
+    else {
+      // optional validation
+      if (!payload.email || !payload.password) {
+        return NextResponse.json({
+          success: false,
+          error: "Email and password required",
+        });
+      }
+
+      const restaurant = new restaurantSchema(payload);
+      result = await restaurant.save();
+
+      success = true;
+    }
+
+    return NextResponse.json({ success, result });
+
   } catch (error) {
+    console.log("❌ ERROR:", error);
+
     return NextResponse.json({
-      result: false,
+      success: false,
       error: error.message,
     });
   }
