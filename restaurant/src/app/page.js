@@ -19,7 +19,7 @@ export default function Home() {
   }, []);
 
   const loadLocations = async () => {
-    let response = await fetch("http://localhost:3000/api/customer/locations");
+    let response = await fetch("http://localhost:3000/api/customers/locations");
     response = await response.json();
     if (response.success) {
       setLocations(response.result);
@@ -27,7 +27,7 @@ export default function Home() {
   };
 
   const loadRestaurants = async (params) => {
-    let url = "http://localhost:3000/api/customer";
+    let url = "http://localhost:3000/api/customers";
     if (params?.location) {
       url = url + "?location=" + params.location;
     } else if (params?.restaurant) {
@@ -52,14 +52,13 @@ export default function Home() {
       <div className="main-page-banner">
         <h1>Food Delivery App</h1>
         <div className="input-wrapper">
-        <input
-  type="text"
-  value={selectedLocation}
-  readOnly   // ✅ FIX
-  onClick={() => setShowLocation(true)}
-  className="select-input"
-  placeholder="Select Place"
-/>
+          <input
+            type="text"
+            value={selectedLocation}
+            onClick={() => setShowLocation(true)}
+            className="select-input"
+            placeholder="Select Place"
+          />
           <ul className="location-list">
             {showLocation &&
               locations.map((item) => (
